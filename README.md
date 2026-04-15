@@ -40,6 +40,14 @@ That's it. The database is automatically created with seed data.
 | Vite App      | http://localhost:8080      |
 | PostgreSQL    | localhost:5432             |
 
+Default database credentials (local-only, safe for development):
+
+```
+Host: localhost | Port: 5432 | User: playground | Password: playground123 | Database: playground
+```
+
+You can connect using any PostgreSQL client (pgAdmin, DBeaver, VS Code extension, etc.).
+
 To stop everything:
 
 ```bash
