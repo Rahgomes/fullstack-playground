@@ -26,6 +26,21 @@ stages:
               npm test
             displayName: "Install, Lint, Build & Test"
 
+      - job: ApiNestjs
+        displayName: "API NestJS"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              cd apps/api-nestjs
+              npm ci
+              npm run build
+              npm test
+            displayName: "Install, Build & Test"
+
       - job: WebNextjs
         displayName: "Web Next.js"
         steps:
