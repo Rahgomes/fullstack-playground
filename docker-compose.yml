@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: playground-db
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER:-playground}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-playground123}
+      POSTGRES_DB: ${DB_NAME:-playground}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-playground}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api-express:
+    build: ./apps/api-express
+    container_name: playground-api-express
+    restart: unless-stopped
+    ports:
+      - "${EXPRESS_PORT:-3001}:3001"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-playground}
+      DB_PASSWORD: ${DB_PASSWORD:-playground123}
+      DB_NAME: ${DB_NAME:-playground}
+      EXPRESS_PORT: 3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-nestjs:
+    build: ./apps/api-nestjs
+    container_name: playground-api-nestjs
+    restart: unless-stopped
+    ports:
+      - "${NESTJS_PORT:-3002}:3002"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-playground}
+      DB_PASSWORD: ${DB_PASSWORD:-playground123}
+      DB_NAME: ${DB_NAME:-playground}
+      NESTJS_PORT: 3002
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web-nextjs:
+    build: ./apps/web-nextjs
+    container_name: playground-web-nextjs
+    restart: unless-stopped
+    ports:
+      - "${NEXTJS_PORT:-3000}:3000"
+    depends_on:
+      - api-express
+
+  web-vite:
+    build: ./apps/web-vite
+    container_name: playground-web-vite
+    restart: unless-stopped
+    ports:
+      - "${VITE_PORT:-8080}:80"
+    depends_on:
+      - api-express
+
+volumes:
+  pgdata:

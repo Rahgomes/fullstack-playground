@@ -1,0 +1,55 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: "ubuntu-latest"
+
+stages:
+  - stage: Build
+    displayName: "Build & Test"
+    jobs:
+      - job: ApiExpress
+        displayName: "API Express"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              cd apps/api-express
+              npm ci
+              npm run lint
+              npm run build
+              npm test
+            displayName: "Install, Lint, Build & Test"
+
+      - job: WebNextjs
+        displayName: "Web Next.js"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              cd apps/web-nextjs
+              npm ci
+              npm run build
+            displayName: "Install & Build"
+
+      - job: WebVite
+        displayName: "Web Vite"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              cd apps/web-vite
+              npm ci
+              npm run build
+            displayName: "Install & Build"
